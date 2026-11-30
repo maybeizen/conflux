@@ -3,8 +3,16 @@
   "compilerOptions": {
     "composite": true,
     "jsx": "preserve",
-    "types": [],
-    "baseUrl": "."
+    "types": ["node"],
+    "baseUrl": ".",
+    "allowImportingTsExtensions": true
   },
-  "include": [".vitepress/**/*.ts", ".vitepress/**/*.vue", "env.d.ts"]
+  "include": [
+    ".vitepress/**/*.ts",
+    ".vitepress/**/*.vue",
+    "test/**/*.ts",
+    "vitest.config.ts",
+    "env.d.ts",
+    "../../scripts/docgen/helpers.ts"
+  ]
 }

@@ -9,13 +9,14 @@ const tsFiles = [
   "packages/conflux/**/*.ts",
   "packages/create-conflux/**/*.ts",
   "scripts/**/*.ts",
-  "apps/website/.vitepress/**/*.ts",
+  "apps/website/**/*.ts",
 ];
 
 export default tseslint.config(
   {
     ignores: [
       "**/dist/**",
+      "**/coverage/**",
       "**/.vitepress/dist/**",
       "**/.vitepress/cache/**",
       "apps/website/api/**",
@@ -26,6 +27,7 @@ export default tseslint.config(
       "packages/create-conflux/dist/**",
       "packages/conflux/tsdown.config.ts",
       "packages/create-conflux/tsdown.config.ts",
+      "packages/create-conflux/templates/**",
       "pnpm-lock.yaml",
       "**/*.md",
       "**/*.yml",
@@ -48,6 +50,10 @@ export default tseslint.config(
     rules: {
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { prefer: "type-imports", fixStyle: "inline-type-imports" },
+      ],
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
@@ -57,6 +63,14 @@ export default tseslint.config(
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
+    files: ["packages/*/vitest.config.ts"],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
       },
     },
   },

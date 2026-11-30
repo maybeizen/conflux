@@ -3,10 +3,17 @@ import { dirname, join } from "node:path";
 
 import { isLoadableModule } from "../loader/directory-modules.js";
 
+/**
+ * Categorized file paths discovered under a commands directory tree.
+ */
 export type DiscoveredCommandPaths = {
+  /** Absolute paths to command modules sorted lexicographically. */
   commandPaths: string[];
+  /** Absolute paths to `+global-middleware.*` modules. */
   globalMiddlewarePaths: string[];
+  /** Map of directory path to its `+middleware.*` file path. */
   directoryMiddlewarePaths: Map<string, string>;
+  /** Map of `"<dir>\0<commandName>"` to its `+<commandName>.middleware.*` file path. */
   commandMiddlewarePaths: Map<string, string>;
 };
 
@@ -56,6 +63,13 @@ function walkDirectory(dir: string, out: DiscoveredCommandPaths): void {
   }
 }
 
+/**
+ * Recursively discovers command and middleware modules under `commandsDir`.
+ *
+ * @param commandsDir - Root directory containing command files and `+`-prefixed middleware files.
+ * @returns Categorized command and middleware file paths.
+ * @throws Error if an unrecognized or malformed `+`-prefixed middleware filename is encountered.
+ */
 export function discoverCommandPaths(commandsDir: string): DiscoveredCommandPaths {
   const out: DiscoveredCommandPaths = {
     commandPaths: [],

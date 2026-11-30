@@ -1,33 +1,35 @@
-# @confluxjs/conflux
+# `@confluxjs/conflux`
 
-Conflux bot framework CLI and runtime library for Fluxer.
+Conflux v2 bot framework CLI and runtime for [`@fluxerjs/core`](https://fluxer.js.org/).
 
 ## Install
 
 ```bash
-pnpm install @confluxjs/conflux @fluxerjs/core
+pnpm add @confluxjs/conflux @fluxerjs/core
 ```
 
-Import from the package root:
+## Quick Example
 
 ```ts
-import { defineConfig, createConflux, runConflux } from "@confluxjs/conflux";
-import type { Conflux, MessageCommand, EventHandler } from "@confluxjs/conflux";
+// src/commands/ping.ts
+import { defineCommand } from "@confluxjs/conflux";
+
+export default defineCommand({
+  name: "ping",
+  description: "Check bot latency",
+  cooldown: 3_000,
+  async run(ctx) {
+    await ctx.message.reply("Pong!");
+  },
+});
 ```
 
-## Usage
+## CLI
 
-See the [getting started guide](https://conflux.js.org/guides/getting-started) on the docs site.
+- `conflux dev` — Watch, bundle to `.conflux/`, and gracefully restart
+- `conflux build` — Production bundle with `conflux.manifest.json` and post-build validation
+- `conflux start` — Run in production
+- `conflux check` — Offline validation of config, env/token, commands, middleware, and events
+- `conflux info` — Inspect versions, resolved config, and discovered modules
 
-## Scripts
-
-| Script                 | Description       |
-| ---------------------- | ----------------- |
-| `pnpm run build`       | Build with tsdown |
-| `pnpm run check-types` | Typecheck         |
-| `pnpm run lint`        | ESLint            |
-
-## Links
-
-- [Documentation](https://conflux.js.org)
-- [API reference](https://conflux.js.org/api/)
+See [`V2.md`](../../V2.md) and [conflux.js.org](https://conflux.js.org) for full documentation.

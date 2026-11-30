@@ -1,69 +1,38 @@
-# Conflux.js
+# Conflux.js v2
 
-Monorepo for **Conflux.js** — conventions and tooling for [Fluxer](https://fluxer.app/) bots built on [`@fluxerjs/core`](https://fluxer.js.org/). Documentation is published at [conflux.js.org](https://conflux.js.org).
+Conflux.js is a TypeScript-first meta-framework for [`@fluxerjs/core`](https://fluxer.js.org/) bots — featuring typed commands, declarative arguments, subcommands, cooldowns, precomputed middleware, scoped event pipelines, and a fast Rolldown-powered CLI.
 
-This repository is under active development. Published npm versions and the public docs site may lag `main`.
-
-## Requirements
-
-- [pnpm](https://pnpm.io) *_11.20.0_ (or your package manager of choice, really)
-- [Fluxer.js Core](https://fluxer.js.org)
-
-## Repository layout
-
-| Path                                                 | Role                                                                     |
-| ---------------------------------------------------- | ------------------------------------------------------------------------ |
-| [`packages/conflux`](packages/conflux)               | `@confluxjs/conflux` — CLI (`conflux dev`, `build`, `start`) and runtime |
-| [`packages/create-conflux`](packages/create-conflux) | `create-conflux` scaffolder (template in `templates/default`)            |
-| [`apps/website`](apps/website)                       | VitePress docs (guides, API reference, contributing)                     |
-
-## Development
-
-Install and build libraries/apps:
-
-```bash
-pnpm install
-pnpm run build
-```
-
-Typecheck, lint, and format (same steps as CI):
-
-```bash
-pnpm run check-types
-pnpm run lint
-pnpm run format:check
-```
-
-API reference markdown is **generated**, not committed (`apps/website/api` is gitignored). Regenerate before building the docs site:
-
-```bash
-pnpm run docgen
-pnpm run --filter website build
-```
-
-Local docs dev server (run `docgen` first if API pages are missing):
-
-```bash
-pnpm run docgen
-pnpm run --filter website dev
-```
-
-## Using the framework in another project
-
-When packages are published:
+## Quick Start
 
 ```bash
 pnpm create @confluxjs/create-conflux
-# or
-pnpm install @confluxjs/conflux @fluxerjs/core
 ```
 
-See [Getting started](https://conflux.js.org/guides/getting-started) on the docs site.
+## Packages
 
-## Contributing
+- [`@confluxjs/conflux`](./packages/conflux) — Core runtime, command/event/middleware engines, and CLI (`dev`, `build`, `start`, `check`, `info`)
+- [`@confluxjs/create-conflux`](./packages/create-conflux) — Interactive and non-interactive project scaffolder
+- [`apps/website`](./apps/website) — VitePress 2 documentation site and TypeDoc API reference
 
-Open pull requests against **`dev`** first; promote to **`main`** for release.
+## Documentation
+
+- [V2 Release & Migration Guide](./V2.md)
+- [Documentation Website](https://conflux.js.org)
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Security Policy](./SECURITY.md)
+
+## Development
+
+```bash
+pnpm install
+pnpm run build:packages
+pnpm run test
+pnpm run lint
+pnpm run check-types
+pnpm run docgen
+pnpm --filter website build
+```
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MIT](./LICENSE)

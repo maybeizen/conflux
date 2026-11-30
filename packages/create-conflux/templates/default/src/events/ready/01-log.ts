@@ -1,7 +1,8 @@
-import type { EventHandler } from "@confluxjs/conflux";
+import { defineEvent } from "@confluxjs/conflux";
 
-const handler: EventHandler<"ready"> = (ctx) => {
-  console.log(`Logged in as ${ctx.client.user?.username ?? "unknown"}`);
-};
-
-export default handler;
+export default defineEvent<"ready">(
+  (ctx) => {
+    console.log(`Logged in as ${ctx.client.user?.username ?? "unknown"}`);
+  },
+  { once: true },
+);

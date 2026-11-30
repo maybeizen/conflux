@@ -1,0 +1,9 @@
+# Default owners for all files in the repository
+* @maybeizen
+
+# Security-sensitive workflows, release config, and workspace policies
+/.github/ @maybeizen
+/SECURITY.md @maybeizen
+/pnpm-workspace.yaml @maybeizen
+/release-please-config.json @maybeizen
+/.release-please-manifest.json @maybeizen

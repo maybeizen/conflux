@@ -1,34 +1,20 @@
-# @confluxjs/create-conflux
+# `@confluxjs/create-conflux`
 
-Scaffold a new Conflux bot project with an interactive CLI.
+Scaffold a new Conflux v2 bot project interactively or in CI.
 
 ## Usage
 
 ```bash
 pnpm create @confluxjs/create-conflux
-# npm: npm create @confluxjs/create-conflux@latest
-# pnpm: pnpm create @confluxjs/create-conflux@latest
+# or non-interactively:
+pnpm create @confluxjs/create-conflux my-bot --yes
 ```
 
-### Interactive flow
+## Options
 
-The CLI walks you through:
-
-1. **Project directory** - where the bot will be created (relative to your current folder)
-2. **Package name** - only if the folder name is not a valid npm package name
-3. **Bot token** - optional; when provided, writes `.env` with `FLUXER_BOT_TOKEN`. `.env.example` is always included
-4. **Git** - optional `git init` (default: yes)
-5. **Install** - optional dependency install (default: yes)
-
-## Scripts
-
-| Script                 | Description |
-| ---------------------- | ----------- |
-| `pnpm run build`       | Build CLI   |
-| `pnpm run check-types` | Typecheck   |
-| `pnpm run lint`        | ESLint      |
-
-## Links
-
-- [Getting started](https://conflux.js.org/guides/getting-started)
-- [Manual installation](https://conflux.js.org/guides/manual-installation)
+- `-y, --yes` — Skip interactive prompts and use defaults
+- `--pm <pnpm|npm|yarn|bun>` — Choose package manager
+- `--git` / `--no-git` — Initialize or skip Git
+- `--install` / `--no-install` — Run or skip dependency installation
+- `-v, --version` — Show version
+- `-h, --help` — Show help

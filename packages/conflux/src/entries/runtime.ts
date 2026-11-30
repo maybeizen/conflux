@@ -1,1 +1,11 @@
-export { getConfig, setConfig } from "../runtime/state.js";
+export type {
+  ConfluxErrorContext,
+  ConfluxErrorHandler,
+  ConfluxErrorScope,
+  RunConfluxOptions,
+} from "../runtime/index.js";
+export {
+  defaultConfluxErrorHandler,
+  invokeConfluxErrorHandler,
+  runConflux,
+} from "../runtime/index.js";

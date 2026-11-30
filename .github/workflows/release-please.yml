@@ -1,0 +1,129 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      conflux_released: ${{ steps.release.outputs['packages/conflux--release_created'] }}
+      conflux_version: ${{ steps.release.outputs['packages/conflux--version'] }}
+      create_conflux_released: ${{ steps.release.outputs['packages/create-conflux--release_created'] }}
+      create_conflux_version: ${{ steps.release.outputs['packages/create-conflux--version'] }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Publish runs in the same workflow because GitHub Releases created by
+  # GITHUB_TOKEN do not trigger downstream `on: release: published` workflows.
+  # Authentication uses npm Trusted Publishing (OIDC) — no NPM_TOKEN secret.
+  publish:
+    name: Publish to npm (OIDC)
+    needs: release-please
+    if: ${{ needs.release-please.outputs.releases_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.20.0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: "https://registry.npmjs.org"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build publishable packages
+        run: pnpm run build:packages
+
+      - name: Publish released packages in dependency order
+        env:
+          CONFLUX_RELEASED: ${{ needs.release-please.outputs.conflux_released }}
+          CREATE_CONFLUX_RELEASED: ${{ needs.release-please.outputs.create_conflux_released }}
+        run: |
+          set -u
+
+          echo "Node: $(node --version) | npm: $(npm --version) | pnpm: $(pnpm --version)"
+
+          PUBLISHED=()
+          SKIPPED=()
+          FAILED=()
+
+          {
+            echo "### npm Publish Summary"
+            echo ""
+            echo "| Package | Version | Result |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          publish_pkg() {
+            local dir="$1"
+            local released="$2"
+
+            local pkg_name
+            local pkg_version
+            pkg_name=$(node -p "require('./${dir}/package.json').name")
+            pkg_version=$(node -p "require('./${dir}/package.json').version")
+
+            if [ "$released" != "true" ]; then
+              echo "${pkg_name}@${pkg_version}: not included in this release, skipping."
+              SKIPPED+=("${pkg_name}@${pkg_version} (not released)")
+              echo "| \`${pkg_name}\` | \`${pkg_version}\` | Skipped (not in this release) |" >> "$GITHUB_STEP_SUMMARY"
+              return 0
+            fi
+
+            if npm view "${pkg_name}@${pkg_version}" version >/dev/null 2>&1; then
+              echo "${pkg_name}@${pkg_version}: already published on npm, skipping."
+              SKIPPED+=("${pkg_name}@${pkg_version} (already published)")
+              echo "| \`${pkg_name}\` | \`${pkg_version}\` | Skipped (already published) |" >> "$GITHUB_STEP_SUMMARY"
+              return 0
+            fi
+
+            echo "Publishing ${pkg_name}@${pkg_version} via npm Trusted Publishing (OIDC)..."
+            if (cd "$dir" && pnpm publish --access public --no-git-checks --provenance); then
+              PUBLISHED+=("${pkg_name}@${pkg_version}")
+              echo "| \`${pkg_name}\` | \`${pkg_version}\` | Published |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              FAILED+=("${pkg_name}@${pkg_version}")
+              echo "| \`${pkg_name}\` | \`${pkg_version}\` | Failed |" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
+          # Publish in dependency order: runtime/CLI first, scaffolder second.
+          publish_pkg "packages/conflux" "$CONFLUX_RELEASED"
+          publish_pkg "packages/create-conflux" "$CREATE_CONFLUX_RELEASED"
+
+          echo ""
+          echo "Published (${#PUBLISHED[@]}): ${PUBLISHED[*]:-none}"
+          echo "Skipped (${#SKIPPED[@]}): ${SKIPPED[*]:-none}"
+          echo "Failed (${#FAILED[@]}): ${FAILED[*]:-none}"
+
+          if [ "${#FAILED[@]}" -gt 0 ]; then
+            echo "::error::Failed to publish: ${FAILED[*]}"
+            exit 1
+          fi

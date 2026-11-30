@@ -1,7 +1,7 @@
 {
   "name": "@confluxjs/conflux",
-  "version": "0.1.9",
-  "description": "Conflux bot framework CLI and runtime for Fluxer",
+  "version": "2.0.0",
+  "description": "Conflux v2 bot framework CLI and runtime for Fluxer",
   "keywords": [
     "conflux",
     "fluxer",
@@ -74,7 +74,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "conflux": "./dist/cli.cjs"
+    "conflux": "./dist/cli.js"
   },
   "files": [
     "dist",
@@ -85,17 +85,21 @@
     "check-types": "tsc -p tsconfig.json --noEmit",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "dev": "tsdown --watch",
-    "lint": "eslint src",
-    "prepublishOnly": "pnpm run build"
+    "lint": "eslint src test",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "picocolors": "^1.1.1",
     "tsdown": "catalog:build"
   },
   "devDependencies": {
     "@confluxjs/tsconfig": "workspace:*",
     "@fluxerjs/core": "catalog:",
-    "@types/node": "^22.20.1",
-    "typescript": "catalog:build"
+    "@types/node": "^24.0.0",
+    "typescript": "catalog:build",
+    "vitest": "catalog:test"
   },
   "peerDependencies": {
     "@fluxerjs/core": "^3.0.0"

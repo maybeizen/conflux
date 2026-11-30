@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a bug in Conflux or create-conflux
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear description of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps
+      description: Minimal code or CLI steps to reproduce the issue.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Environment
+      description: Output of `conflux info` (Conflux version, Node.js version, OS).
+    validations:
+      required: true

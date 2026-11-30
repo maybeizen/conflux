@@ -4,6 +4,14 @@ import { join } from "node:path";
 import type { ResolvedConfluxConfig } from "../config/types.js";
 import { resolveDevOutDir } from "./dev-out-dir.js";
 
+/**
+ * Ensures the `.conflux/dev.mjs` bootstrap runner script exists and matches the current
+ * built configuration paths.
+ *
+ * @param projectRoot - Project root directory.
+ * @param built - Resolved configuration pointing to compiled dev output paths.
+ * @returns Absolute path to the generated `dev.mjs` runner script.
+ */
 export function ensureDevBootstrap(projectRoot: string, built: ResolvedConfluxConfig): string {
   const dir = resolveDevOutDir(projectRoot);
   const filePath = join(dir, "dev.mjs");

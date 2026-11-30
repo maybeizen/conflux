@@ -6,7 +6,6 @@
     "moduleResolution": "bundler",
     "lib": ["ES2022"],
     "types": ["node"],
-    "rootDir": "src",
     "outDir": "dist",
     "composite": true,
     "declaration": true,
@@ -18,5 +17,5 @@
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

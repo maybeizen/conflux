@@ -20,7 +20,6 @@ export default defineConfig({
   minify: !isDev,
   dts: true,
   shims: false,
-  skipNodeModulesBundle: true,
   clean: true,
   platform: "node",
   target: "node20",

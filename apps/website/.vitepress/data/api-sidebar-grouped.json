@@ -17,6 +17,20 @@
         {
           "title": "Conflux",
           "href": "/api/classes/conflux"
+        },
+        {
+          "title": "Memorycooldownstore",
+          "href": "/api/classes/memorycooldownstore"
+        }
+      ]
+    },
+    {
+      "id": "interfaces",
+      "title": "Interfaces",
+      "items": [
+        {
+          "title": "Cooldownstore",
+          "href": "/api/interfaces/cooldownstore"
         }
       ]
     },
@@ -24,6 +38,10 @@
       "id": "functions",
       "title": "Functions",
       "items": [
+        {
+          "title": "Buildcooldownkey",
+          "href": "/api/functions/buildcooldownkey"
+        },
         {
           "title": "Createconflux",
           "href": "/api/functions/createconflux"
@@ -33,24 +51,40 @@
           "href": "/api/functions/defaultconfluxerrorhandler"
         },
         {
+          "title": "Definecommand",
+          "href": "/api/functions/definecommand"
+        },
+        {
           "title": "Defineconfig",
           "href": "/api/functions/defineconfig"
         },
         {
-          "title": "Getconfig",
-          "href": "/api/functions/getconfig"
+          "title": "Defineevent",
+          "href": "/api/functions/defineevent"
+        },
+        {
+          "title": "Definemiddleware",
+          "href": "/api/functions/definemiddleware"
+        },
+        {
+          "title": "Normalizecooldown",
+          "href": "/api/functions/normalizecooldown"
+        },
+        {
+          "title": "Parsecommandargs",
+          "href": "/api/functions/parsecommandargs"
+        },
+        {
+          "title": "Redactsecrets",
+          "href": "/api/functions/redactsecrets"
         },
         {
           "title": "Runconflux",
           "href": "/api/functions/runconflux"
         },
         {
-          "title": "Setconfig",
-          "href": "/api/functions/setconfig"
-        },
-        {
-          "title": "Stopallevents",
-          "href": "/api/functions/stopallevents"
+          "title": "Tokenizeargs",
+          "href": "/api/functions/tokenizeargs"
         }
       ]
     },
@@ -63,12 +97,56 @@
           "href": "/api/type-aliases/anyeventhandler"
         },
         {
+          "title": "Commandargdef",
+          "href": "/api/type-aliases/commandargdef"
+        },
+        {
+          "title": "Commandargerrorcontext",
+          "href": "/api/type-aliases/commandargerrorcontext"
+        },
+        {
+          "title": "Commandargerrorhandler",
+          "href": "/api/type-aliases/commandargerrorhandler"
+        },
+        {
+          "title": "Commandargsschema",
+          "href": "/api/type-aliases/commandargsschema"
+        },
+        {
+          "title": "Commandargtype",
+          "href": "/api/type-aliases/commandargtype"
+        },
+        {
           "title": "Commandcontext",
           "href": "/api/type-aliases/commandcontext"
         },
         {
+          "title": "Commandcooldowncontext",
+          "href": "/api/type-aliases/commandcooldowncontext"
+        },
+        {
+          "title": "Commandcooldownhandler",
+          "href": "/api/type-aliases/commandcooldownhandler"
+        },
+        {
           "title": "Commanddata",
           "href": "/api/type-aliases/commanddata"
+        },
+        {
+          "title": "Commanddefinition",
+          "href": "/api/type-aliases/commanddefinition"
+        },
+        {
+          "title": "Commanddeniedcontext",
+          "href": "/api/type-aliases/commanddeniedcontext"
+        },
+        {
+          "title": "Commanddeniedhandler",
+          "href": "/api/type-aliases/commanddeniedhandler"
+        },
+        {
+          "title": "Commanddeniedreason",
+          "href": "/api/type-aliases/commanddeniedreason"
         },
         {
           "title": "Commandmetadata",
@@ -99,6 +177,10 @@
           "href": "/api/type-aliases/confluxerrorscope"
         },
         {
+          "title": "Confluxlifecyclehook",
+          "href": "/api/type-aliases/confluxlifecyclehook"
+        },
+        {
           "title": "Confluxoptions",
           "href": "/api/type-aliases/confluxoptions"
         },
@@ -111,6 +193,18 @@
           "href": "/api/type-aliases/confluxuserconfig"
         },
         {
+          "title": "Cooldownconfig",
+          "href": "/api/type-aliases/cooldownconfig"
+        },
+        {
+          "title": "Cooldownscope",
+          "href": "/api/type-aliases/cooldownscope"
+        },
+        {
+          "title": "Eventdefinition",
+          "href": "/api/type-aliases/eventdefinition"
+        },
+        {
           "title": "Eventhandler",
           "href": "/api/type-aliases/eventhandler"
         },
@@ -119,12 +213,28 @@
           "href": "/api/type-aliases/eventhandlercontext"
         },
         {
+          "title": "Eventhandleroptions",
+          "href": "/api/type-aliases/eventhandleroptions"
+        },
+        {
           "title": "Fluxerclienteventname",
           "href": "/api/type-aliases/fluxerclienteventname"
         },
         {
+          "title": "Inferargs",
+          "href": "/api/type-aliases/inferargs"
+        },
+        {
+          "title": "Inferargvalue",
+          "href": "/api/type-aliases/inferargvalue"
+        },
+        {
           "title": "Loadedcommand",
           "href": "/api/type-aliases/loadedcommand"
+        },
+        {
+          "title": "Loadedeventhandler",
+          "href": "/api/type-aliases/loadedeventhandler"
         },
         {
           "title": "Messagecommand",
@@ -133,6 +243,10 @@
         {
           "title": "Messagecommandafter",
           "href": "/api/type-aliases/messagecommandafter"
+        },
+        {
+          "title": "Parsecommandargsresult",
+          "href": "/api/type-aliases/parsecommandargsresult"
         },
         {
           "title": "Prefixresolver",
@@ -145,6 +259,10 @@
         {
           "title": "Runconfluxoptions",
           "href": "/api/type-aliases/runconfluxoptions"
+        },
+        {
+          "title": "Subcommanddefinition",
+          "href": "/api/type-aliases/subcommanddefinition"
         }
       ]
     }

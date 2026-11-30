@@ -1,157 +1,273 @@
 ---
 title: Middleware
-description: Global, directory, and per-command middleware chains
+description: File-based middleware discovery, precomputed onion-model chains, defineMiddleware(), typed ctx.state sharing, clean short-circuiting, and real-world recipes
 ---
 
 # Middleware
 
-Middleware wraps prefix command handlers. Each middleware module can run logic **before** the command body and **after** it finishes. Use it for logging, cooldowns, shared guards, or cleanup that should not live in every command file.
+Conflux middleware wraps command execution in a predictable **onion model**: `beforeExecute` hooks run from outermost to innermost before the command handler, and `afterExecute` hooks unwind from innermost to outermost after the command completes—even if the command throws or a downstream middleware short-circuits.
 
-Middleware only runs when a message becomes a **matched command**: valid prefix, known trigger (`data.name` or alias), guild filter, and permission checks all pass first. Failed checks exit silently with no middleware and no handler.
+## Discovery rules
 
-## Middleware types
+Conflux discovers middleware files prefixed with `+` anywhere inside `commandsDir` (defaults to `src/commands/`). Three naming conventions are recognized:
 
-Conflux discovers three kinds of middleware files under `commandsDir`. All use the `+` filename convention so they are not treated as commands.
+| Filename pattern                  | Scope                                                             | Rules                                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `+global-middleware.<ext>`        | All commands in the project                                       | At most **one** `+global-middleware` file is allowed under `commandsDir`; having more than one throws at startup. |
+| `+middleware.<ext>`               | All commands in the same directory and any nested subdirectories  | One per directory; nested directories inherit parent `+middleware` files in top-down order.                       |
+| `+<commandName>.middleware.<ext>` | Only the command with matching `data.name` in that same directory | `<commandName>` must match the command's `name` property (`command.data.name`), not necessarily its filename.     |
 
-| Type        | Filename pattern             | Scope                                                     |
-| ----------- | ---------------------------- | --------------------------------------------------------- |
-| Global      | `+global-middleware.ts`      | Every command under `commandsDir`                         |
-| Directory   | `+middleware.ts`             | Commands in that folder and all nested subfolders         |
-| Per-command | `+<data.name>.middleware.ts` | One command, matched by `data.name` in the same directory |
+Any other loadable file starting with `+` inside `commandsDir` (for example `+auth.ts`) causes startup validation to fail with `Unrecognized middleware file`, preventing silent typos.
 
-### Global middleware
+### Example directory layout
 
-- **File name:** exactly `+global-middleware` plus a loadable extension (`.ts`, `.js`, and so on).
-- **Location:** anywhere under `commandsDir` (typically the root).
-- **Limit:** at most **one** global file in the tree. `conflux build` fails if more than one is found.
-
-Use global middleware for bot-wide concerns: request logging, global cooldown tables, or metrics.
-
-### Directory middleware
-
-- **File name:** exactly `+middleware` plus extension.
-- **Location:** inside a folder that contains commands (or subfolders with commands).
-- **Scope:** applies to every command whose file lives in that directory **or** in a subdirectory beneath it.
-
-When a command runs, Conflux walks from `commandsDir` down to the command’s folder and collects every `+middleware.ts` on that path, in order from root to leaf.
-
-Example: a command in `src/commands/[utility]/pong.ts` runs directory middleware from `src/commands/+middleware.ts` (if present) and then `src/commands/[utility]/+middleware.ts` (if present). It does **not** run middleware from sibling folders such as `src/commands/admin/`.
-
-### Per-command middleware
-
-- **File name:** `+` + **`data.name`** + `.middleware` + extension — not the command **file** name.
-- **Location:** same directory as the command module.
-
-If `pong.ts` exports `data.name: "pong"`, the middleware file must be `+pong.middleware.ts` beside `pong.ts`. If `data.name` is `reload` but the file is `r.ts`, the middleware file is still `+reload.middleware.ts`.
-
-Per-command middleware runs last in the chain, after global and all directory layers.
-
-## Example layout
-
-```
+```text
 src/commands/
-  +global-middleware.ts     # all commands
-  +middleware.ts            # all commands (root directory layer)
-  ping.ts
-  [utility]/
-    +middleware.ts          # only commands under [utility]/
-    +pong.middleware.ts     # only command with data.name "pong"
-    pong.ts
-  admin/
-    ban.ts                  # gets global + root +middleware only
+├── +global-middleware.ts             # 1. Runs for every command
+├── +middleware.ts                    # 2. Runs for all commands under src/commands/
+└── [admin]/
+    ├── +middleware.ts                # 3. Runs for all commands under [admin]/
+    ├── +deploy.middleware.ts         # 4. Runs only for command with name: "deploy"
+    ├── deploy.ts
+    └── status.ts
 ```
 
-## Module requirements
+For `deploy` (`name: "deploy"`), the resolved middleware chain is:
 
-Each middleware file must export a [`CommandMiddleware`](/api/type-aliases/commandmiddleware) object:
+1. `src/commands/+global-middleware.ts`
+2. `src/commands/+middleware.ts`
+3. `src/commands/[admin]/+middleware.ts`
+4. `src/commands/[admin]/+deploy.middleware.ts`
 
-- **`beforeExecute(ctx)`** — required function (sync or async).
-- **`afterExecute(ctx)`** — required function (sync or async).
+For `status` (`name: "status"`), the chain contains steps 1, 2, and 3.
 
-Valid exports:
+## Precomputed execution order (onion model)
+
+At startup, `loadCommandRegistry()` computes each command's middleware array once via `resolveMiddlewareChain()` (using `computeDirectoryChain()`) and stores it on `LoadedCommand.middleware`. At runtime, dispatching a command requires zero filesystem traversal—it is an `O(1)` array iteration.
+
+When a command executes, hooks run in strict onion order:
+
+```text
+1. +global-middleware       beforeExecute()
+2. root +middleware         beforeExecute()
+3. [admin] +middleware      beforeExecute()
+4. +deploy.middleware       beforeExecute()
+       │
+       ▼
+5. command.run(ctx)
+6. command.after(ctx)       (only if run() succeeded and !ctx.stopped)
+       │
+       ▼
+7. +deploy.middleware       afterExecute()
+8. [admin] +middleware      afterExecute()
+9. root +middleware         afterExecute()
+10. +global-middleware      afterExecute()
+```
+
+::: note
+Guards (`guildOnly`, `dmOnly`, `ownerOnly`, `guilds`, `userPermissions`, `botPermissions`), cooldowns, and declarative argument parsing all run **before** middleware. If a command is denied, on cooldown, or fails argument validation, middleware does not execute.
+:::
+
+## Defining middleware
+
+Use `defineMiddleware()` as the default export (or named export `export const middleware = defineMiddleware(...)`). In Conflux v2, **both `beforeExecute` and `afterExecute` are optional**—you only need to provide at least one of them.
 
 ```ts
-import type { CommandMiddleware } from "@confluxjs/conflux";
+import { defineMiddleware } from "@confluxjs/conflux";
 
-const middleware: CommandMiddleware = {
+// beforeExecute-only middleware
+export default defineMiddleware({
+  beforeExecute(ctx) {
+    console.log(`[cmd:start] ${ctx.commandName} by ${ctx.message.author.id}`);
+  },
+});
+```
+
+```ts
+import { defineMiddleware } from "@confluxjs/conflux";
+
+// afterExecute-only middleware
+export default defineMiddleware({
+  afterExecute(ctx) {
+    console.log(`[cmd:end] ${ctx.commandName} (stopped=${ctx.stopped})`);
+  },
+});
+```
+
+### Type signature
+
+```ts
+export type CommandMiddleware = {
+  beforeExecute?(ctx: CommandContext): boolean | void | Promise<boolean | void>;
+  afterExecute?(ctx: CommandContext): void | Promise<void>;
+};
+```
+
+## Sharing typed data with `ctx.state`
+
+Every command invocation receives a fresh `ctx.state` (`Map<string, unknown>`) along with typed convenience helpers `ctx.set<T>(key, value)` and `ctx.get<T>(key)`:
+
+```ts
+// src/commands/+global-middleware.ts
+import { defineMiddleware } from "@confluxjs/conflux";
+
+export default defineMiddleware({
+  beforeExecute(ctx) {
+    ctx.set("requestId", crypto.randomUUID());
+    ctx.set("startedAt", performance.now());
+  },
+  afterExecute(ctx) {
+    const requestId = ctx.get<string>("requestId");
+    const startedAt = ctx.get<number>("startedAt") ?? performance.now();
+    const elapsedMs = (performance.now() - startedAt).toFixed(1);
+    console.log(`[${requestId}] ${ctx.commandName} completed in ${elapsedMs}ms`);
+  },
+});
+```
+
+Inside your command handler, read the same values with `ctx.get<T>()`:
+
+```ts
+export default defineCommand({
+  name: "status",
+  async run(ctx) {
+    const requestId = ctx.get<string>("requestId") ?? "unknown";
+    await ctx.message.reply(`Operational (trace: \`${requestId}\`)`);
+  },
+});
+```
+
+For larger codebases, define a small helper module (for example `src/commands/_state.ts`) with typed getters and setters so keys never drift out of sync.
+
+## Clean short-circuiting and error behavior
+
+In `beforeExecute`, you can halt execution cleanly without throwing an error in either of two ways:
+
+- Return `false` (or `Promise<false>`).
+- Call `ctx.stop()`.
+
+```ts
+import { defineMiddleware } from "@confluxjs/conflux";
+
+export default defineMiddleware({
   async beforeExecute(ctx) {
-    console.log(`before ${ctx.commandName}`);
+    if (isMaintenanceMode() && !ctx.conflux.config.owners.includes(ctx.message.author.id)) {
+      await ctx.message.reply("The bot is currently undergoing maintenance.");
+      ctx.stop();
+      return false;
+    }
   },
-  async afterExecute(ctx) {
-    console.log(`after ${ctx.commandName}`);
-  },
+});
+```
+
+### Exact unwind semantics
+
+Conflux tracks every middleware that has started (`startedMiddleware`):
+
+1. **Middleware without `beforeExecute`**: Added to `startedMiddleware` immediately so its `afterExecute` runs during unwind.
+2. **Short-circuit in `beforeExecute`**: If middleware `i` returns `false` or calls `ctx.stop()`, middleware `i` is **not** added to `startedMiddleware`. Downstream middleware (`i + 1..N`) and `command.run` / `command.after` are skipped. All outer middleware that already completed `beforeExecute` (`i - 1` down to `0`) **still run `afterExecute`** in reverse order inside `finally`.
+3. **Error thrown in `beforeExecute`**: Reported via `conflux.reportError(error, { scope: "middleware-before", commandName, middlewareIndex: i })`. Downstream middleware and `command.run` are skipped, and outer middleware (`i - 1` down to `0`) still unwind via `afterExecute`.
+4. **Error thrown in `command.run`**: Reported via `conflux.reportError(error, { scope: "command", commandName })`. `command.after` is skipped, and all started middleware still unwind via `afterExecute`.
+5. **Error thrown in `afterExecute`**: Reported via `conflux.reportError(error, { scope: "middleware-after", commandName, middlewareIndex: i })`, and unwinding continues for the remaining outer middleware so resource cleanup never leaks.
+
+## Real-world recipes
+
+### 1. Timing, metrics, and structured logging
+
+Place this in `src/commands/+global-middleware.ts` to record latency and invocation metrics for every command:
+
+```ts
+import { defineMiddleware } from "@confluxjs/conflux";
+
+type TimingState = {
+  startedAt: number;
+  traceId: string;
 };
 
-export default middleware;
+const TIMING_KEY = "metrics:timing";
+
+export default defineMiddleware({
+  beforeExecute(ctx) {
+    const state: TimingState = {
+      startedAt: performance.now(),
+      traceId: crypto.randomUUID().slice(0, 8),
+    };
+    ctx.set(TIMING_KEY, state);
+  },
+  afterExecute(ctx) {
+    const timing = ctx.get<TimingState>(TIMING_KEY);
+    if (!timing) return;
+
+    const durationMs = Number((performance.now() - timing.startedAt).toFixed(2));
+    console.info(
+      JSON.stringify({
+        event: "command_executed",
+        traceId: timing.traceId,
+        command: ctx.commandName,
+        subcommand: ctx.subcommandName ?? null,
+        guildId: ctx.message.guildId ?? null,
+        userId: ctx.message.author.id,
+        stopped: ctx.stopped,
+        durationMs,
+      }),
+    );
+  },
+});
 ```
 
-Named export is also supported:
+### 2. Feature-flag and entitlement gate
+
+Place this in a category folder such as `src/commands/[beta]/+middleware.ts` to gate all beta commands behind per-guild feature flags:
 
 ```ts
-export const middleware: CommandMiddleware = {/* ... */};
+import { defineMiddleware } from "@confluxjs/conflux";
+
+import { isFeatureEnabled } from "../../services/feature-flags.js";
+
+export default defineMiddleware({
+  async beforeExecute(ctx) {
+    const guildId = ctx.message.guildId;
+    if (!guildId) {
+      await ctx.message.reply("Beta commands require a server context.");
+      return false;
+    }
+
+    const enabled = await isFeatureEnabled(guildId, "beta-commands");
+    if (!enabled) {
+      await ctx.message.reply(
+        `\`${ctx.commandName}\` is part of the beta program and is not enabled in this server.`,
+      );
+      ctx.stop();
+      return false;
+    }
+  },
+});
 ```
 
-If the export is missing, not an object, or either hook is not a function, loading fails with an error that includes the file path.
+### 3. Database session injection with guaranteed cleanup
 
-Any other `+*.ts` file under `commandsDir` that is not one of the patterns above causes discovery to fail with `Unrecognized middleware file`.
+Because `afterExecute` runs inside a `finally` block for every middleware whose `beforeExecute` succeeded, middleware is a clean place to acquire and release scoped database connections:
 
-## Execution order
+```ts
+// src/commands/[economy]/+middleware.ts
+import { defineMiddleware } from "@confluxjs/conflux";
 
-For a single invocation, Conflux builds a linear chain, then runs hooks in two phases.
+import { pool, type PoolClient } from "../../db/pool.js";
 
-**Chain assembly (before hooks):**
+export const DB_CLIENT_KEY = "db:client";
 
-1. Global middleware (if present)
-2. Directory middleware from `commandsDir` → … → command folder (each `+middleware.ts` on that path, root first)
-3. Per-command middleware for `data.name` (if present)
-
-**Runtime sequence:**
-
-1. All `beforeExecute` hooks, **forward** (global → directories → command)
-2. Command `message` handler
-3. Optional command `after` hook ([`MessageCommandAfter`](/api/type-aliases/messagecommandafter)), if exported as `after` or `message.after`
-4. All `afterExecute` hooks, **reverse** (command → directories → global)
-
-```
-beforeExecute:  [global] → [dir root] → [dir nested] → [command]
-handler:        message(ctx)
-after hook:     after(ctx)          (optional, command module only)
-afterExecute:   [command] → [dir nested] → [dir root] → [global]
+export default defineMiddleware({
+  async beforeExecute(ctx) {
+    const client = await pool.connect();
+    ctx.set<PoolClient>(DB_CLIENT_KEY, client);
+  },
+  afterExecute(ctx) {
+    const client = ctx.get<PoolClient>(DB_CLIENT_KEY);
+    if (client) {
+      client.release();
+    }
+  },
+});
 ```
 
-Middleware does not run for messages that are not commands, unknown triggers, wrong guild (`data.guilds`), or failed permission checks (`userPermissions` / `botPermissions`). Those filters run **before** the chain is built.
-
-## Context
-
-Every hook receives the same [`CommandContext`](/api/type-aliases/commandcontext) as the command handler:
-
-- `message`, `client`, `conflux`
-- `commandName` — trigger as typed (before normalization)
-- `data` — command metadata
-- `args()` — argument tokens after the command name
-
-Use `ctx` in `beforeExecute` to attach state on side channels (module-level maps keyed by message id, and so on) that `afterExecute` reads for cleanup.
-
-## Command `after` vs middleware
-
-| Mechanism          | Defined in         | Runs when                                         |
-| ------------------ | ------------------ | ------------------------------------------------- |
-| `after` on command | Command module     | After `message`, before middleware `afterExecute` |
-| `afterExecute`     | Middleware modules | After command `after`, in reverse chain order     |
-
-Prefer command `after` for logic tied to one handler. Prefer middleware `afterExecute` for shared teardown in a directory or globally.
-
-## Build-time validation
-
-When the command registry loads (dev and build):
-
-- Duplicate command names or aliases across files → error
-- More than one `+global-middleware` file → error
-- Invalid middleware export → error at load time
-
-Per-command middleware files for a non-existent `data.name` are not validated against commands; they simply never run until a matching command exists in that directory.
-
-## Related
-
-- [Commands](/guides/commands) — `data`, triggers, and prefix configuration
-- [`CommandMiddleware`](/api/type-aliases/commandmiddleware) — API type reference
+Commands inside `src/commands/[economy]/` can then retrieve the connection directly from `ctx.get<PoolClient>(DB_CLIENT_KEY)` without repeating connection acquisition or `try / finally` release boilerplate.

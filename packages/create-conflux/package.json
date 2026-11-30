@@ -1,7 +1,7 @@
 {
   "name": "@confluxjs/create-conflux",
-  "version": "0.1.7",
-  "description": "Scaffold a new Conflux bot project",
+  "version": "2.0.0",
+  "description": "Scaffold a new Conflux v2 bot project",
   "keywords": [
     "conflux",
     "fluxer",
@@ -49,19 +49,22 @@
     "check-types": "tsc -p tsconfig.json --noEmit",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "dev": "NODE_ENV=development tsdown --watch",
-    "lint": "eslint src",
-    "prepublishOnly": "pnpm run build"
+    "lint": "eslint src test",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@clack/prompts": "^0.10.1",
+    "@clack/prompts": "^1.9.0",
     "picocolors": "^1.1.1",
     "validate-npm-package-name": "^6.0.2"
   },
   "devDependencies": {
     "@confluxjs/tsconfig": "workspace:*",
-    "@types/node": "^22.20.1",
+    "@types/node": "^24.0.0",
     "tsdown": "catalog:build",
-    "typescript": "catalog:build"
+    "typescript": "catalog:build",
+    "vitest": "catalog:test"
   },
   "engines": {
     "node": ">=20"

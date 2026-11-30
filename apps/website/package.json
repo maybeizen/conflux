@@ -6,14 +6,17 @@
     "build": "vitepress build",
     "check-types": "vue-tsc --noEmit -p tsconfig.json",
     "dev": "vitepress dev",
-    "lint": "eslint .vitepress",
-    "preview": "vitepress preview"
+    "lint": "eslint .vitepress test vitest.config.ts",
+    "preview": "vitepress preview",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@confluxjs/tsconfig": "workspace:*",
+    "mermaid": "^12.4.0",
     "typescript": "catalog:build",
-    "vitepress": "^1.6.4",
-    "vue": "^3.5.42",
-    "vue-tsc": "^3.3.11"
+    "vitepress": "2.0.0-alpha.21",
+    "vue": "^3.5.46",
+    "vue-tsc": "^3.3.14"
   }
 }

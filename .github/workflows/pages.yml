@@ -3,11 +3,10 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -15,6 +14,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build Documentation Site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,20 +31,27 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build packages
+        run: pnpm run build:packages
+
       - name: Generate API docs
         run: pnpm run docgen
 
       - name: Build website
-        run: pnpm run --filter website build
+        run: pnpm --filter website build
 
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: apps/website/.vitepress/dist
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

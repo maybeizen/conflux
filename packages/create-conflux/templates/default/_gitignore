@@ -2,3 +2,5 @@ node_modules
 dist
 .conflux
 .env
+.env.local
+.env.*.local

@@ -1,9 +1,10 @@
-import type { MessageCommand } from "@confluxjs/conflux";
+import { defineCommand } from "@confluxjs/conflux";
 
-export const data = {
+export default defineCommand({
   name: "ping",
-};
-
-export const message: MessageCommand = async (ctx) => {
-  await ctx.message.reply("Pong!");
-};
+  description: "Check bot latency",
+  cooldown: 3_000,
+  async run(ctx) {
+    await ctx.message.reply("Pong!");
+  },
+});

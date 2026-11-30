@@ -4,16 +4,17 @@
   "type": "module",
   "scripts": {
     "build": "conflux build",
+    "check": "conflux check",
     "dev": "conflux dev",
     "start": "conflux start"
   },
   "dependencies": {
-    "@confluxjs/conflux": "latest",
-    "@fluxerjs/core": "^3.0.0"
+    "@confluxjs/conflux": "^2.0.0",
+    "@fluxerjs/core": "^3.4.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "tsdown": "^0.15.12",
-    "typescript": "^5.9.2"
+    "@types/node": "^24.0.0",
+    "tsdown": "^0.23.7",
+    "typescript": "^5.9.3"
   }
 }

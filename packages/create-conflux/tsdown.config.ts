@@ -14,7 +14,6 @@ export default defineConfig({
   minify: !isDev,
   dts: true,
   shims: false,
-  skipNodeModulesBundle: true,
   clean: true,
   platform: "node",
   target: "node20",
@@ -28,9 +27,4 @@ export default defineConfig({
     js: context.format === "es" ? ".js" : ".cjs",
   }),
   unbundle: false,
-  banner: ({ fileName }) => {
-    if (/(?:^|[\\/])cli\.(?:cjs|js|mjs)$/.test(fileName)) {
-      return "#!/usr/bin/env node";
-    }
-  },
 });
