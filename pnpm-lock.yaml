@@ -14,8 +14,8 @@ catalogs:
       version: 5.9.3
   default:
     '@fluxerjs/core':
-      specifier: ^3.0.0
-      version: 3.0.0
+      specifier: ^3.4.0
+      version: 3.4.0
 
 importers:
 
@@ -93,7 +93,7 @@ importers:
         version: link:../tsconfig
       '@fluxerjs/core':
         specifier: 'catalog:'
-        version: 3.0.0
+        version: 3.4.0
       '@types/node':
         specifier: ^22.20.1
         version: 22.20.1
@@ -441,32 +441,32 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fluxerjs/builders@3.0.0':
-    resolution: {integrity: sha512-UIRI3J9ydf7JXsbMMmREiZu3M2NTLVYnyP3g0MpLbOyftwBtr7B03tMKK+FetzwPQOFwvZgmG72hgOg08AQ83g==}
+  '@fluxerjs/builders@3.4.0':
+    resolution: {integrity: sha512-/viv8swdCAhajqE+GBiQiaoYCFs0WNx1TUaJlqdmx5gAxmIGSok9htJUPLODaq4RsIpZIROuHh9SPuBir2aovw==}
     engines: {node: '>=22.13.0'}
 
-  '@fluxerjs/collection@3.0.0':
-    resolution: {integrity: sha512-IUdngO5ymv89iDnXTz+E+U8lmNH5DMOOmZ9StBCjFAQ8wAvXLo9fceN2xjlLlACeNgw+sueFSoJV6x3h1Zs2Ug==}
+  '@fluxerjs/collection@3.4.0':
+    resolution: {integrity: sha512-qU9Yf0whoh6L4g3mV3NCyl2f9WBZeRMKP7wMeg3kk9sFsLvHTe6yvDXGjxjxD0zB/S1iobCtbQXiVxZHDE5Fhg==}
     engines: {node: '>=22.13.0'}
 
-  '@fluxerjs/core@3.0.0':
-    resolution: {integrity: sha512-LWo2TojbN7q9sdeONogMYcf/cPTQkE7b0mmXWuZIF2l1qyGaQDY1lFhNpf1+R/3vIxQAyFZ4+oS6oADh0typ0g==}
+  '@fluxerjs/core@3.4.0':
+    resolution: {integrity: sha512-64RYaJ02KMWjfTMbd7ykdn7UzeSlQThCrjnqngEX6Y0Ga7j+pd+jSwDcXt3yOXAOGh00gHmWp66ZKNCJZqQAmg==}
     engines: {node: '>=22.13.0'}
 
-  '@fluxerjs/rest@3.0.0':
-    resolution: {integrity: sha512-MzjfgnZsuulSakKi8H1djrD5FBBCyZS3esdwk6B/a29B/wNJ7RDkXL/s8J62UXI8Zs4IHjLxJrIH8vRzi2Leew==}
+  '@fluxerjs/rest@3.4.0':
+    resolution: {integrity: sha512-9P2WyYeAqXz25tMJEruybtTnK5XlGAXQ+2PH26KE7+O5lYoK8oI1tiqqKAP3povElnMHMwGGwFKgZdssdr+oHA==}
     engines: {node: '>=22.13.0'}
 
-  '@fluxerjs/types@3.0.0':
-    resolution: {integrity: sha512-VfCtBExMq5bZ+WC8E2oc96tfj6XRKePhRKjPJtcIc1AW+V6/+d3w/C9fx9HEnQs9xm33xvyah7cu9zp0jOx8qA==}
+  '@fluxerjs/types@3.4.0':
+    resolution: {integrity: sha512-K1kNA+cLiq5kpmvz0QnBlZR4CVOgI1BdLmShnCOPW3iGDhAjujFdbHG9sPQxoSEtgjXFxLZ41c2kojlA0M26TQ==}
     engines: {node: '>=22.13.0'}
 
-  '@fluxerjs/util@3.0.0':
-    resolution: {integrity: sha512-CMFRYdjQC26ZoXckgWcDVshZuxrU9wu42H/prv9cciZfmR9RQTSelVKq5TM1XQeYchrpxoL9EPxQMv3moSsbvA==}
+  '@fluxerjs/util@3.4.0':
+    resolution: {integrity: sha512-/pZsnHaP3kvz+DfTlv/aor29B4aRY4z2WJpkGOAbBVwCDTiCC6op1pUMY+LPgfSeTj2TWLMH1ZKgh/Y3Ae2+Ww==}
     engines: {node: '>=22.13.0'}
 
-  '@fluxerjs/ws@3.0.0':
-    resolution: {integrity: sha512-GVDZEt7vYETnBCJjBf9ZjJdSRS5UgobYnjfjSm40u5mNiQ4d02wG405HKxIUdVy0xK637oXDWeVlYH4PugzjJA==}
+  '@fluxerjs/ws@3.4.0':
+    resolution: {integrity: sha512-imAoGyvL3wLK4a9sI9FvLKZf5UV2HTgMibrAk1uIJcs9WwbPF7d8F9ulGLpWLDLqcsizHhbXqKSurGZ3Y8bV2Q==}
     engines: {node: '>=22.13.0'}
 
   '@gerrit0/mini-shiki@3.23.0':
@@ -1802,9 +1802,9 @@ packages:
   undici-types@8.3.0:
     resolution: {integrity: sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ==}
 
-  undici@7.29.1:
-    resolution: {integrity: sha512-RYONW2MeafgYlkVOKYKkA/Ag7BmXqgIWCa8t1m0JcxrQg9pI9lEqRhAOruOBCbAohOa/gkCF+iPi9hrgvTzu6Q==}
-    engines: {node: '>=20.18.1'}
+  undici@8.14.0:
+    resolution: {integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==}
+    engines: {node: '>=22.19.0'}
 
   unist-util-is@6.0.1:
     resolution: {integrity: sha512-LsiILbtBETkDz8I9p1dQ0uyRUWuaQzd/cuEeS1hoRSyW5E5XGmTzlwY1OrNzzakGowI9Dr/I8HVaw4hTtnxy8g==}
@@ -2242,40 +2242,40 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fluxerjs/builders@3.0.0':
+  '@fluxerjs/builders@3.4.0':
     dependencies:
-      '@fluxerjs/types': 3.0.0
-      '@fluxerjs/util': 3.0.0
+      '@fluxerjs/types': 3.4.0
+      '@fluxerjs/util': 3.4.0
 
-  '@fluxerjs/collection@3.0.0': {}
+  '@fluxerjs/collection@3.4.0': {}
 
-  '@fluxerjs/core@3.0.0':
+  '@fluxerjs/core@3.4.0':
     dependencies:
-      '@fluxerjs/builders': 3.0.0
-      '@fluxerjs/collection': 3.0.0
-      '@fluxerjs/rest': 3.0.0
-      '@fluxerjs/types': 3.0.0
-      '@fluxerjs/util': 3.0.0
-      '@fluxerjs/ws': 3.0.0
+      '@fluxerjs/builders': 3.4.0
+      '@fluxerjs/collection': 3.4.0
+      '@fluxerjs/rest': 3.4.0
+      '@fluxerjs/types': 3.4.0
+      '@fluxerjs/util': 3.4.0
+      '@fluxerjs/ws': 3.4.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@fluxerjs/rest@3.0.0':
+  '@fluxerjs/rest@3.4.0':
     dependencies:
-      '@fluxerjs/types': 3.0.0
-      undici: 7.29.1
+      '@fluxerjs/types': 3.4.0
+      undici: 8.14.0
 
-  '@fluxerjs/types@3.0.0': {}
+  '@fluxerjs/types@3.4.0': {}
 
-  '@fluxerjs/util@3.0.0':
+  '@fluxerjs/util@3.4.0':
     dependencies:
-      '@fluxerjs/types': 3.0.0
+      '@fluxerjs/types': 3.4.0
 
-  '@fluxerjs/ws@3.0.0':
+  '@fluxerjs/ws@3.4.0':
     dependencies:
-      '@fluxerjs/types': 3.0.0
-      '@fluxerjs/util': 3.0.0
+      '@fluxerjs/types': 3.4.0
+      '@fluxerjs/util': 3.4.0
       ws: 8.21.3
     transitivePeerDependencies:
       - bufferutil
@@ -3591,7 +3591,7 @@ snapshots:
 
   undici-types@8.3.0: {}
 
-  undici@7.29.1: {}
+  undici@8.14.0: {}
 
   unist-util-is@6.0.1:
     dependencies:
